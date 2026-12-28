@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "30 22 * * *"
-  push:
+  pull_request:
     branches:
       - master
     paths-ignore:
@@ -111,19 +111,26 @@ jobs:
           mkdir -p publish
           cp *.txt ./publish/
 
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: output
+          path: ./publish/*
+
       - name: Release and upload assets
+        if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           name: ${{ env.RELEASE_NAME }}
           tag_name: ${{ env.TAG_NAME }}
           draft: false
           prerelease: false
-          files: |
-            ./publish/*
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          files: ./publish/*
 
       - name: Git push assets to "release" branch
+        if: github.event_name != 'pull_request'
         run: |
           cd publish || exit 1
           git init
@@ -136,6 +143,7 @@ jobs:
           git push -f origin release
 
       - name: Purge jsdelivr CDN
+        if: github.event_name != 'pull_request'
         run: |
           cd publish || exit 1
           for file in $(ls); do
