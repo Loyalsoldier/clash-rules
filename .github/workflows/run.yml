@@ -8,6 +8,9 @@ on:
       - master
     paths-ignore:
       - "**/README.md"
+defaults:
+  run:
+    shell: bash
 permissions:
   contents: write
 jobs:
@@ -31,7 +34,6 @@ jobs:
           echo "cn_cidr=https://raw.githubusercontent.com/Loyalsoldier/geoip/release/text/cn.txt" >> $GITHUB_ENV
           echo "lan_cidr=https://raw.githubusercontent.com/Loyalsoldier/geoip/release/text/private.txt" >> $GITHUB_ENV
           echo "telegram_cidr=https://raw.githubusercontent.com/Loyalsoldier/geoip/release/text/telegram.txt" >> $GITHUB_ENV
-        shell: bash
 
       - name: Checkout the "hidden" branch
         uses: actions/checkout@v7
@@ -41,74 +43,74 @@ jobs:
       - name: Generate google.txt file
         run: |
           echo "payload:" > google.txt
-          curl -L --retry 3 --fail-with-body ${felixonmars_google} | perl -ne '/^server=\/([^\/]+)\// && print "  - \"+.$1\"\n"' >> google.txt
+          curl -L --retry 3 --fail ${felixonmars_google} | perl -ne '/^server=\/([^\/]+)\// && print "  - \"+.$1\"\n"' >> google.txt
 
       - name: Generate apple.txt file
         run: |
           echo "payload:" > apple.txt
-          curl -L --retry 3 --fail-with-body ${felixonmars_apple} | perl -ne '/^server=\/([^\/]+)\// && print "  - \"+.$1\"\n"' >> apple.txt
+          curl -L --retry 3 --fail ${felixonmars_apple} | perl -ne '/^server=\/([^\/]+)\// && print "  - \"+.$1\"\n"' >> apple.txt
 
       - name: Generate icloud.txt file
         run: |
           echo "payload:" > icloud.txt
-          curl -L --retry 3 --fail-with-body ${custom_icloud} | perl -ne '/^(full:)([^:]+)(\n|:@.+\n)/ && print "  - \"$2\"\n"' >> icloud.txt
-          curl -L --retry 3 --fail-with-body ${custom_icloud} | perl -ne '/^(domain:)?([^:]+)(\n|:@.+\n)/ && print "  - \"+.$2\"\n"' >> icloud.txt
+          curl -L --retry 3 --fail ${custom_icloud} | perl -ne '/^(full:)([^:]+)(\n|:@.+\n)/ && print "  - \"$2\"\n"' >> icloud.txt
+          curl -L --retry 3 --fail ${custom_icloud} | perl -ne '/^(domain:)?([^:]+)(\n|:@.+\n)/ && print "  - \"+.$2\"\n"' >> icloud.txt
 
       - name: Generate private.txt file
         run: |
           echo "payload:" > private.txt
-          curl -L --retry 3 --fail-with-body ${custom_private} | perl -ne '/^(full:)([^:]+)(\n|:@.+\n)/ && print "  - \"$2\"\n"' >> private.txt
-          curl -L --retry 3 --fail-with-body ${custom_private} | perl -ne '/^(domain:)?([^:]+)(\n|:@.+\n)/ && print "  - \"+.$2\"\n"' >> private.txt
+          curl -L --retry 3 --fail ${custom_private} | perl -ne '/^(full:)([^:]+)(\n|:@.+\n)/ && print "  - \"$2\"\n"' >> private.txt
+          curl -L --retry 3 --fail ${custom_private} | perl -ne '/^(domain:)?([^:]+)(\n|:@.+\n)/ && print "  - \"+.$2\"\n"' >> private.txt
 
       - name: Generate tld-not-cn.txt file
         run: |
           echo "payload:" > tld-not-cn.txt
-          curl -L --retry 3 --fail-with-body "${custom_tld_not_cn}" | perl -ne '/^(domain:)?([^:]+)(\n|:@.+\n)/ && print "  - \"+.$2\"\n"' >> tld-not-cn.txt
+          curl -L --retry 3 --fail "${custom_tld_not_cn}" | perl -ne '/^(domain:)?([^:]+)(\n|:@.+\n)/ && print "  - \"+.$2\"\n"' >> tld-not-cn.txt
 
       - name: Generate direct.txt file
         run: |
           echo "payload:" > direct.txt
-          curl -L --retry 3 --fail-with-body ${Loyalsoldier_direct} | perl -ne '/^(full:)([^:]+)(\n|:@.+\n)/ && print "  - \"$2\"\n"' >> direct.txt
-          curl -L --retry 3 --fail-with-body ${Loyalsoldier_direct} | perl -ne '/^(domain:)?([^:]+)(\n|:@.+\n)/ && print "  - \"+.$2\"\n"' >> direct.txt
+          curl -L --retry 3 --fail ${Loyalsoldier_direct} | perl -ne '/^(full:)([^:]+)(\n|:@.+\n)/ && print "  - \"$2\"\n"' >> direct.txt
+          curl -L --retry 3 --fail ${Loyalsoldier_direct} | perl -ne '/^(domain:)?([^:]+)(\n|:@.+\n)/ && print "  - \"+.$2\"\n"' >> direct.txt
 
       - name: Generate proxy.txt file
         run: |
           echo "payload:" > proxy.txt
-          curl -L --retry 3 --fail-with-body ${Loyalsoldier_proxy} | perl -ne '/^(full:)([^:]+)(\n|:@.+\n)/ && print "  - \"$2\"\n"' >> proxy.txt
-          curl -L --retry 3 --fail-with-body ${Loyalsoldier_proxy} | perl -ne '/^(domain:)?([^:]+)(\n|:@.+\n)/ && print "  - \"+.$2\"\n"' >> proxy.txt
+          curl -L --retry 3 --fail ${Loyalsoldier_proxy} | perl -ne '/^(full:)([^:]+)(\n|:@.+\n)/ && print "  - \"$2\"\n"' >> proxy.txt
+          curl -L --retry 3 --fail ${Loyalsoldier_proxy} | perl -ne '/^(domain:)?([^:]+)(\n|:@.+\n)/ && print "  - \"+.$2\"\n"' >> proxy.txt
 
       - name: Generate reject.txt file
         run: |
           echo "payload:" > reject.txt
-          curl -L --retry 3 --fail-with-body ${Loyalsoldier_reject} | perl -ne '/^(full:)([^:]+)(\n|:@.+\n)/ && print "  - \"$2\"\n"' >> reject.txt
-          curl -L --retry 3 --fail-with-body ${Loyalsoldier_reject} | perl -ne '/^(domain:)?([^:]+)(\n|:@.+\n)/ && print "  - \"+.$2\"\n"' >> reject.txt
+          curl -L --retry 3 --fail ${Loyalsoldier_reject} | perl -ne '/^(full:)([^:]+)(\n|:@.+\n)/ && print "  - \"$2\"\n"' >> reject.txt
+          curl -L --retry 3 --fail ${Loyalsoldier_reject} | perl -ne '/^(domain:)?([^:]+)(\n|:@.+\n)/ && print "  - \"+.$2\"\n"' >> reject.txt
 
       - name: Generate gfw.txt file
         run: |
           echo "payload:" > gfw.txt
-          curl -L --retry 3 --fail-with-body ${Loyalsoldier_gfw} | perl -ne '/^(full:)([^:]+)(\n|:@.+\n)/ && print "  - \"$2\"\n"' >> gfw.txt
-          curl -L --retry 3 --fail-with-body ${Loyalsoldier_gfw} | perl -ne '/^(domain:)?([^:]+)(\n|:@.+\n)/ && print "  - \"+.$2\"\n"' >> gfw.txt
+          curl -L --retry 3 --fail ${Loyalsoldier_gfw} | perl -ne '/^(full:)([^:]+)(\n|:@.+\n)/ && print "  - \"$2\"\n"' >> gfw.txt
+          curl -L --retry 3 --fail ${Loyalsoldier_gfw} | perl -ne '/^(domain:)?([^:]+)(\n|:@.+\n)/ && print "  - \"+.$2\"\n"' >> gfw.txt
 
       - name: Generate greatfire.txt file
         run: |
           echo "payload:" > greatfire.txt
-          curl -L --retry 3 --fail-with-body ${Loyalsoldier_greatfire} | perl -ne '/^(full:)([^:]+)(\n|:@.+\n)/ && print "  - \"$2\"\n"' >> greatfire.txt
-          curl -L --retry 3 --fail-with-body ${Loyalsoldier_greatfire} | perl -ne '/^(domain:)?([^:]+)(\n|:@.+\n)/ && print "  - \"+.$2\"\n"' >> greatfire.txt
+          curl -L --retry 3 --fail ${Loyalsoldier_greatfire} | perl -ne '/^(full:)([^:]+)(\n|:@.+\n)/ && print "  - \"$2\"\n"' >> greatfire.txt
+          curl -L --retry 3 --fail ${Loyalsoldier_greatfire} | perl -ne '/^(domain:)?([^:]+)(\n|:@.+\n)/ && print "  - \"+.$2\"\n"' >> greatfire.txt
 
       - name: Generate cncidr.txt file
         run: |
           echo "payload:" > cncidr.txt
-          curl -L --retry 3 --fail-with-body ${cn_cidr} | perl -ne '/(.+\/\d{1,3})/ && print "  - \"$1\"\n"' >> cncidr.txt
+          curl -L --retry 3 --fail ${cn_cidr} | perl -ne '/(.+\/\d{1,3})/ && print "  - \"$1\"\n"' >> cncidr.txt
 
       - name: Generate telegramcidr.txt file
         run: |
           echo "payload:" > telegramcidr.txt
-          curl -L --retry 3 --fail-with-body ${telegram_cidr} | perl -ne '/(.+\/\d{1,3})/ && print "  - \"$1\"\n"' >> telegramcidr.txt
+          curl -L --retry 3 --fail ${telegram_cidr} | perl -ne '/(.+\/\d{1,3})/ && print "  - \"$1\"\n"' >> telegramcidr.txt
 
       - name: Generate lancidr.txt file
         run: |
           echo "payload:" > lancidr.txt
-          curl -L --retry 3 --fail-with-body ${lan_cidr} | perl -ne '/(.+\/\d{1,3})/ && print "  - \"$1\"\n"' >> lancidr.txt
+          curl -L --retry 3 --fail ${lan_cidr} | perl -ne '/(.+\/\d{1,3})/ && print "  - \"$1\"\n"' >> lancidr.txt
 
       - name: Move files to publish directory
         run: |
@@ -151,5 +153,5 @@ jobs:
         run: |
           cd publish || exit 1
           for file in $(ls); do
-            curl -i "https://purge.jsdelivr.net/gh/${{ github.repository }}@release/${file}"
+            curl -i -L --retry 3 "https://purge.jsdelivr.net/gh/${{ github.repository }}@release/${file}"
           done
